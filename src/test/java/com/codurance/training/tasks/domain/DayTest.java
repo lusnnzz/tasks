@@ -16,12 +16,12 @@ public final class DayTest {
         assertThat(new Day("2026-12-01").compareTo(new Day("2026-12-02")) < 0, is(true));
     }
 
-    @Test(expected = InvalidDay.class)
+    @Test(expected = TaskListException.class)
     public void rejects_text_that_is_not_a_date() {
         new Day("tomorrow");
     }
 
-    @Test(expected = InvalidDay.class)
+    @Test(expected = TaskListException.class)
     public void rejects_dates_that_do_not_exist() {
         new Day("2026-02-30");
     }

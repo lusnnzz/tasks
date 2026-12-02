@@ -303,7 +303,7 @@ public final class ApplicationTest {
     }
 
     private static String run(String... commands) {
-        return run(new FixedClock(TODAY), commands);
+        return run(new ScriptedClock(TODAY), commands);
     }
 
     private static String run(Clock clock, String... commands) {

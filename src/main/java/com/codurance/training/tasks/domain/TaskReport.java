@@ -1,16 +1,17 @@
 package com.codurance.training.tasks.domain;
 
 import java.util.List;
+import java.util.Map;
 
-/** Registro de solo lectura: el resultado de una vista, listo para que la infraestructura lo muestre. */
+/** Registro de solo lectura: título de cada grupo y sus tareas, listo para que la infraestructura lo muestre. */
 public final class TaskReport {
-    private final List<ReportSection> sections;
+    private final Map<String, List<TaskRecord>> sections;
 
-    TaskReport(List<ReportSection> sections) {
+    TaskReport(Map<String, List<TaskRecord>> sections) {
         this.sections = sections;
     }
 
-    public List<ReportSection> sections() {
+    public Map<String, List<TaskRecord>> sections() {
         return sections;
     }
 }

@@ -1,8 +1,19 @@
 package com.codurance.training.tasks.domain;
 
-public final class ByCreationDate extends GroupedView<Day> {
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+public final class ByCreationDate implements TaskView {
     @Override
-    protected Day groupOf(Task task) {
-        return task.createdOn();
+    public TaskReport arrange(Projects projects) {
+        Map<Day, List<TaskRecord>> groups = new TreeMap<>();
+        projects.forEachTask(task ->
+                groups.computeIfAbsent(task.createdOn(), day -> new ArrayList<>()).add(task.record()));
+        Map<String, List<TaskRecord>> sections = new LinkedHashMap<>();
+        groups.forEach((day, records) -> sections.put(day.toString(), records));
+        return new TaskReport(sections);
     }
 }

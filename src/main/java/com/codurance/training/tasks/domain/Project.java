@@ -2,6 +2,7 @@ package com.codurance.training.tasks.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -29,9 +30,9 @@ final class Project {
         tasks.forEach(action);
     }
 
-    ReportSection toSection() {
+    void addTo(Map<String, List<TaskRecord>> sections) {
         List<TaskRecord> records = new ArrayList<>();
         tasks.forEach(task -> records.add(task.record()));
-        return new ReportSection(name.toString(), records);
+        sections.put(name.toString(), records);
     }
 }

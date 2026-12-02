@@ -26,11 +26,11 @@ en el último grupo (`No deadline`) de `view by deadline`.
   - Entidades: `Task`, `Project`. Agregado: `Projects` (única puerta de entrada de los comandos).
   - Puertos propios del negocio: `Clock` (hoy) y `TaskView` (cómo organizar las tareas).
   - Vistas: `ByProject`, `ByCreationDate`, `ByDeadline`, `DueToday`.
-  - Registros de solo lectura para salir del dominio: `TaskReport`, `ReportSection`, `TaskRecord`.
-  - Excepciones de negocio con su mensaje (`TaskNotFound`, `ProjectNotFound`, `InvalidTaskId`, `InvalidDay`, `DuplicateTaskId`).
-- `infrastructure`: único lugar donde hay `String` de consola: `ConsoleApplication` (bucle de lectura),
-  `CommandInterpreter` (traduce texto a objetos de valor y llama al dominio), `ReportPrinter`, `SystemClock`.
-- `TaskList`: punto de entrada que conecta las piezas.
+  - Registros de solo lectura para salir del dominio: `TaskReport` y `TaskRecord`.
+  - `TaskListException`: error de negocio con su mensaje.
+- `infrastructure`: único lugar donde hay `String` de consola: `CommandInterpreter` (traduce texto a
+  objetos de valor, llama al dominio e imprime los informes) y `SystemClock`.
+- `TaskList`: punto de entrada; lee la consola y conecta las piezas.
 
 ## Decisiones de diseño
 
@@ -38,7 +38,7 @@ en el último grupo (`No deadline`) de `view by deadline`.
   quedan en campos privados. Los métodos de dominio reciben y devuelven objetos de dominio.
   Excepciones asumidas: los métodos del contrato de `Object`/`Comparable` (`equals`, `hashCode`,
   `compareTo`, `toString`; este último es el punto de serialización de los objetos de valor) y los
-  registros (`TaskRecord`, etc.), que son DTO sin lógica para la infraestructura.
+  registros (`TaskRecord`, `TaskReport`), que son DTO sin lógica para la infraestructura.
 - **Comportamiento en los objetos de valor**: `TaskId` valida su formato; `Deadline` sabe ordenarse
   (sin plazo al final) y si vence hoy; `Day` valida y compara fechas.
 - **Tell, don't ask**: `Task` no expone su estado; las consultas se resuelven con
@@ -46,7 +46,7 @@ en el último grupo (`No deadline`) de `view by deadline`.
 - **CQS**: `check`, `uncheck`, `deadline`, `delete`, `addTask`... no devuelven nada; `report(view)` solo consulta.
   Los IDs secuenciales se generan dentro de `Projects` y nunca se reutilizan ni chocan con IDs personalizados.
 - **Abierto/Cerrado**: una nueva vista es una clase que implementa `TaskView` más una línea en el
-  mapa de `CommandInterpreter`. `GroupedView` evita duplicar el agrupado por clave ordenada.
+  mapa de `CommandInterpreter`.
 - **Inversión de dependencias**: el dominio no conoce la consola ni el reloj del sistema; depende de `Clock`.
   Los tests usan relojes falsos para fijar la fecha.
 

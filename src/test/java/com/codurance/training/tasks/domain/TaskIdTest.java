@@ -11,17 +11,17 @@ public final class TaskIdTest {
         assertThat(new TaskId("Abc123"), is(new TaskId("Abc123")));
     }
 
-    @Test(expected = InvalidTaskId.class)
+    @Test(expected = TaskListException.class)
     public void rejects_spaces() {
         new TaskId("two words");
     }
 
-    @Test(expected = InvalidTaskId.class)
+    @Test(expected = TaskListException.class)
     public void rejects_special_characters() {
         new TaskId("task-1");
     }
 
-    @Test(expected = InvalidTaskId.class)
+    @Test(expected = TaskListException.class)
     public void rejects_empty_ids() {
         new TaskId("");
     }

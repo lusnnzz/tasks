@@ -1,8 +1,10 @@
 package com.codurance.training.tasks.domain;
 
+import java.util.ArrayList;
 import org.junit.Test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.is;
 
 public final class GroupedViewsTest {
@@ -19,9 +21,8 @@ public final class GroupedViewsTest {
 
         TaskReport report = projects.report(new ByCreationDate());
 
-        assertThat(report.sections().get(0).title(), is("2026-11-29"));
-        assertThat(report.sections().get(0).tasks().get(0).description(), is("earlier"));
-        assertThat(report.sections().get(1).title(), is("2026-11-30"));
+        assertThat(new ArrayList<>(report.sections().keySet()), contains("2026-11-29", "2026-11-30"));
+        assertThat(report.sections().get("2026-11-29").get(0).description(), is("earlier"));
     }
 
     @Test
@@ -33,8 +34,7 @@ public final class GroupedViewsTest {
 
         TaskReport report = projects.report(new ByDeadline());
 
-        assertThat(report.sections().get(0).title(), is("2026-12-01"));
-        assertThat(report.sections().get(1).title(), is("No deadline"));
-        assertThat(report.sections().get(1).tasks().get(0).description(), is("undated"));
+        assertThat(new ArrayList<>(report.sections().keySet()), contains("2026-12-01", "No deadline"));
+        assertThat(report.sections().get("No deadline").get(0).description(), is("undated"));
     }
 }

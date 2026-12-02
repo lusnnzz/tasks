@@ -24,8 +24,8 @@ public final class DueTodayTest {
         TaskReport report = projects.report(new DueToday(clock));
 
         assertThat(report.sections().size(), is(1));
-        assertThat(report.sections().get(0).tasks().size(), is(1));
-        assertThat(report.sections().get(0).tasks().get(0).description(), is("due today"));
+        assertThat(report.sections().get("Due today").size(), is(1));
+        assertThat(report.sections().get("Due today").get(0).description(), is("due today"));
     }
 
     @Test

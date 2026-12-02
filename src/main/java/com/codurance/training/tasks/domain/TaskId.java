@@ -9,7 +9,7 @@ public final class TaskId {
 
     public TaskId(String value) {
         if (!VALID.matcher(value).matches()) {
-            throw new InvalidTaskId(value);
+            throw new TaskListException("Invalid task ID \"" + value + "\": only letters and digits are allowed.");
         }
         this.value = value;
     }

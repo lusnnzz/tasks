@@ -14,7 +14,7 @@ public final class Day implements Comparable<Day> {
         try {
             this.date = LocalDate.parse(isoDate);
         } catch (DateTimeParseException e) {
-            throw new InvalidDay(isoDate);
+            throw new TaskListException("Invalid date \"" + isoDate + "\": use the format yyyy-MM-dd.");
         }
     }
 

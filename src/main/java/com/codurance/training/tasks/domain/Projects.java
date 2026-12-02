@@ -27,7 +27,7 @@ public final class Projects {
     public void addTask(ProjectName projectName, TaskId id, TaskDescription description) {
         Project project = project(projectName);
         if (find(id).isPresent()) {
-            throw new DuplicateTaskId(id);
+            throw new TaskListException("A task with an ID of " + id + " already exists.");
         }
         project.add(new Task(id, description, clock.today()));
     }
@@ -64,13 +64,13 @@ public final class Projects {
     private Project project(ProjectName name) {
         Project project = projects.get(name);
         if (project == null) {
-            throw new ProjectNotFound(name);
+            throw new TaskListException("Could not find a project with the name \"" + name + "\".");
         }
         return project;
     }
 
     private Task task(TaskId id) {
-        return find(id).orElseThrow(() -> new TaskNotFound(id));
+        return find(id).orElseThrow(() -> new TaskListException("Could not find a task with an ID of " + id + "."));
     }
 
     private Optional<Task> find(TaskId id) {

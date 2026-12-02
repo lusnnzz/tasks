@@ -17,8 +17,8 @@ public final class ProjectsTest {
 
         TaskReport report = projects.report(new ByProject());
 
-        assertThat(report.sections().get(0).tasks().get(0).id(), is("1"));
-        assertThat(report.sections().get(1).tasks().get(0).id(), is("2"));
+        assertThat(first(report, 0).id(), is("1"));
+        assertThat(first(report, 1).id(), is("2"));
     }
 
     @Test
@@ -33,17 +33,17 @@ public final class ProjectsTest {
         assertThat(firstTask().done(), is(false));
     }
 
-    @Test(expected = ProjectNotFound.class)
+    @Test(expected = TaskListException.class)
     public void rejects_tasks_for_unknown_projects() {
         projects.addTask(new ProjectName("nowhere"), new TaskDescription("lost"));
     }
 
-    @Test(expected = TaskNotFound.class)
+    @Test(expected = TaskListException.class)
     public void rejects_checking_unknown_tasks() {
         projects.check(new TaskId("99"));
     }
 
-    @Test(expected = DuplicateTaskId.class)
+    @Test(expected = TaskListException.class)
     public void rejects_a_custom_id_that_is_already_taken() {
         projects.addProject(new ProjectName("a"));
         projects.addTask(new ProjectName("a"), new TaskId("x"), new TaskDescription("first"));
@@ -58,16 +58,20 @@ public final class ProjectsTest {
 
         projects.delete(new TaskId("1"));
 
-        assertThat(projects.report(new ByProject()).sections().get(0).tasks().size(), is(1));
+        assertThat(projects.report(new ByProject()).sections().get("a").size(), is(1));
         assertThat(firstTask().description(), is("second"));
     }
 
-    @Test(expected = TaskNotFound.class)
+    @Test(expected = TaskListException.class)
     public void rejects_deleting_unknown_tasks() {
         projects.delete(new TaskId("99"));
     }
 
     private TaskRecord firstTask() {
-        return projects.report(new ByProject()).sections().get(0).tasks().get(0);
+        return first(projects.report(new ByProject()), 0);
+    }
+
+    private static TaskRecord first(TaskReport report, int sectionIndex) {
+        return new java.util.ArrayList<>(report.sections().values()).get(sectionIndex).get(0);
     }
 }
