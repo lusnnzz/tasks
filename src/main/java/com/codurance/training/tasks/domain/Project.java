@@ -3,7 +3,6 @@ package com.codurance.training.tasks.domain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 final class Project {
@@ -22,17 +21,27 @@ final class Project {
         tasks.remove(task);
     }
 
-    Optional<Task> find(TaskId id) {
-        return tasks.stream().filter(task -> task.id().equals(id)).findFirst();
+    // Devuelve la tarea con ese ID o null si este proyecto no la tiene.
+    Task find(TaskId id) {
+        for (Task task : tasks) {
+            if (task.id().equals(id)) {
+                return task;
+            }
+        }
+        return null;
     }
 
     void forEachTask(Consumer<Task> action) {
-        tasks.forEach(action);
+        for (Task task : tasks) {
+            action.accept(task);
+        }
     }
 
     void addTo(Map<String, List<TaskRecord>> sections) {
         List<TaskRecord> records = new ArrayList<>();
-        tasks.forEach(task -> records.add(task.record()));
+        for (Task task : tasks) {
+            records.add(task.record());
+        }
         sections.put(name.toString(), records);
     }
 }

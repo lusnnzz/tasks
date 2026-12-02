@@ -10,10 +10,17 @@ public final class ByDeadline implements TaskView {
     @Override
     public TaskReport arrange(Projects projects) {
         Map<Deadline, List<TaskRecord>> groups = new TreeMap<>();
-        projects.forEachTask(task ->
-                groups.computeIfAbsent(task.deadline(), deadline -> new ArrayList<>()).add(task.record()));
+        projects.forEachTask(task -> {
+            Deadline key = task.deadline();
+            if (!groups.containsKey(key)) {
+                groups.put(key, new ArrayList<>());
+            }
+            groups.get(key).add(task.record());
+        });
         Map<String, List<TaskRecord>> sections = new LinkedHashMap<>();
-        groups.forEach((deadline, records) -> sections.put(deadline.toString(), records));
+        for (Map.Entry<Deadline, List<TaskRecord>> group : groups.entrySet()) {
+            sections.put(group.getKey().toString(), group.getValue());
+        }
         return new TaskReport(sections);
     }
 }

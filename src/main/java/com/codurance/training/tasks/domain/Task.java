@@ -1,6 +1,6 @@
 package com.codurance.training.tasks.domain;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 public final class Task {
     private final TaskId id;
@@ -13,7 +13,6 @@ public final class Task {
         this.id = id;
         this.description = description;
         this.createdOn = createdOn;
-        this.done = false;
     }
 
     void check() {
@@ -28,9 +27,10 @@ public final class Task {
         deadline = new Deadline(day);
     }
 
-    void ifPendingDueOn(Day day, Consumer<TaskRecord> action) {
-        if (!done) {
-            deadline.ifDueOn(day, () -> action.accept(record()));
+    // Si la tarea está pendiente y vence ese día, añade su registro a la lista.
+    void addIfPendingDueOn(Day day, List<TaskRecord> records) {
+        if (!done && deadline.equals(new Deadline(day))) {
+            records.add(record());
         }
     }
 

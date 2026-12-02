@@ -3,6 +3,8 @@ package com.codurance.training.tasks.infrastructure;
 import com.codurance.training.tasks.domain.TaskRecord;
 import com.codurance.training.tasks.domain.TaskReport;
 import java.io.PrintWriter;
+import java.util.List;
+import java.util.Map;
 
 final class ReportPrinter {
     private final PrintWriter out;
@@ -12,12 +14,12 @@ final class ReportPrinter {
     }
 
     void print(TaskReport report) {
-        report.sections().forEach((title, tasks) -> {
-            out.println(title);
-            for (TaskRecord task : tasks) {
+        for (Map.Entry<String, List<TaskRecord>> section : report.sections().entrySet()) {
+            out.println(section.getKey());
+            for (TaskRecord task : section.getValue()) {
                 out.printf("    [%c] %s: %s%n", (task.done() ? 'x' : ' '), task.id(), task.description());
             }
             out.println();
-        });
+        }
     }
 }

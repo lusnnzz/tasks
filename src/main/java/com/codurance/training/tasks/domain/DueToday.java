@@ -16,7 +16,7 @@ public final class DueToday implements TaskView {
     public TaskReport arrange(Projects projects) {
         Day today = clock.today();
         List<TaskRecord> due = new ArrayList<>();
-        projects.forEachTask(task -> task.ifPendingDueOn(today, due::add));
+        projects.forEachTask(task -> task.addIfPendingDueOn(today, due));
         Map<String, List<TaskRecord>> sections = new LinkedHashMap<>();
         if (!due.isEmpty()) {
             sections.put("Due today", due);
