@@ -29,7 +29,7 @@ en el último grupo (`No deadline`) de `view by deadline`.
   - Registros de solo lectura para salir del dominio: `TaskReport` y `TaskRecord`.
   - `TaskListException`: error de negocio con su mensaje.
 - `infrastructure`: único lugar donde hay `String` de consola: `CommandInterpreter` (traduce texto a
-  objetos de valor, llama al dominio e imprime los informes) y `SystemClock`.
+  objetos de valor y llama al dominio), `ReportPrinter` (imprime los informes) y `SystemClock`.
 - `TaskList`: punto de entrada; lee la consola y conecta las piezas.
 
 ## Decisiones de diseño
