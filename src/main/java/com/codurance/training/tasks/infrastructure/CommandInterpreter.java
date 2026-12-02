@@ -10,8 +10,6 @@ import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
 import com.codurance.training.tasks.domain.TaskId;
-import com.codurance.training.tasks.domain.TaskRecord;
-import com.codurance.training.tasks.domain.TaskReport;
 import com.codurance.training.tasks.domain.TaskListException;
 import com.codurance.training.tasks.domain.TaskView;
 import java.io.PrintWriter;
@@ -25,10 +23,12 @@ public final class CommandInterpreter {
     private final Map<String, TaskView> views = new LinkedHashMap<>();
     private final PrintWriter out;
     private final Clock clock;
+    private final ReportPrinter printer;
 
     public CommandInterpreter(PrintWriter out, Clock clock) {
         this.out = out;
         this.clock = clock;
+        this.printer = new ReportPrinter(out);
         this.projects = new Projects(clock);
         views.put("project", new ByProject());
         views.put("date", new ByCreationDate());
@@ -59,7 +59,7 @@ public final class CommandInterpreter {
                     projects.delete(new TaskId(commandRest[1]));
                     break;
                 case "today":
-                    print(projects.report(new DueToday(clock)));
+                    printer.print(projects.report(new DueToday(clock)));
                     break;
                 case "help":
                     help();
@@ -76,7 +76,7 @@ public final class CommandInterpreter {
     private void view(String commandLine, String arguments) {
         String[] byView = arguments.split(" ", 2);
         if (byView.length == 2 && byView[0].equals("by") && views.containsKey(byView[1])) {
-            print(projects.report(views.get(byView[1])));
+            printer.print(projects.report(views.get(byView[1])));
         } else {
             error(commandLine);
         }
@@ -105,16 +105,6 @@ public final class CommandInterpreter {
     private void deadline(String commandLine) {
         String[] idDate = commandLine.split(" ", 2);
         projects.deadline(new TaskId(idDate[0]), new Day(idDate[1]));
-    }
-
-    private void print(TaskReport report) {
-        report.sections().forEach((title, tasks) -> {
-            out.println(title);
-            for (TaskRecord task : tasks) {
-                out.printf("    [%c] %s: %s%n", (task.done() ? 'x' : ' '), task.id(), task.description());
-            }
-            out.println();
-        });
     }
 
     private void help() {
